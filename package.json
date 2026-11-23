@@ -3,14 +3,16 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
-    "@sap/cds": "^10",
+    "@cap-js/hana": "^3",
     "@sap-cloud-sdk/connectivity": "^4",
     "@sap-cloud-sdk/http-client": "^4",
     "@sap-cloud-sdk/resilience": "^4",
+    "@sap/cds": "^10",
     "@sap/xssec": "^4"
   },
   "devDependencies": {
     "@cap-js/sqlite": "^3",
+    "@sap/cds-dk": "^10",
     "cds-plugin-ui5": "^0.17.0"
   },
   "scripts": {
@@ -65,7 +67,10 @@
       },
       "[production]": {
         "auth": "xsuaa"
-      }
+      },
+      "connectivity": true,
+      "destinations": true,
+      "html5-repo": true
     }
   },
   "workspaces": [

@@ -1,0 +1,47 @@
+{
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Viewer",
+      "description": "Viewer"
+    },
+    {
+      "name": "$XSAPPNAME.CollectionsAgent",
+      "description": "CollectionsAgent"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "View open invoices and the reminder log",
+      "scope-references": [
+        "$XSAPPNAME.Viewer"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "CollectionsAgent",
+      "description": "Preview and send payment reminders",
+      "scope-references": [
+        "$XSAPPNAME.CollectionsAgent"
+      ],
+      "attribute-references": []
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "GetPaid_Viewer",
+      "description": "Get Paid - read-only access to collections data",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "GetPaid_CollectionsAgent",
+      "description": "Get Paid - preview and send payment reminders",
+      "role-template-references": [
+        "$XSAPPNAME.CollectionsAgent"
+      ]
+    }
+  ]
+}
