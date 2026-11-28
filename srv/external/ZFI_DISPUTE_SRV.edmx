@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="ZFI_DISPUTE_SRV" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="Disputes" EntityType="ZFI_DISPUTE_SRV.Disputes"/>
+      </EntityContainer>
+      <EntityType Name="Disputes">
+        <Key>
+          <PropertyRef Name="CaseNo"/>
+        </Key>
+        <Property Name="CaseNo" Type="Edm.String" MaxLength="10" Nullable="false"/>
+        <Property Name="InvoiceNo" Type="Edm.String" MaxLength="10"/>
+        <Property Name="CompanyCode" Type="Edm.String" MaxLength="4"/>
+        <Property Name="Customer" Type="Edm.String" MaxLength="10"/>
+        <Property Name="Type" Type="Edm.String" MaxLength="20"/>
+        <Property Name="Reason" Type="Edm.String" MaxLength="100"/>
+        <Property Name="DisputedAmount" Type="Edm.Decimal" Precision="15" Scale="2"/>
+        <Property Name="PromisedDate" Type="Edm.Date"/>
+        <Property Name="Comment" Type="Edm.String" MaxLength="500"/>
+        <Property Name="CreatedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

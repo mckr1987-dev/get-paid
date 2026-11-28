@@ -9,6 +9,9 @@
   <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
     <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
   </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Validation.V1.xml">
+    <edmx:Include Alias="Validation" Namespace="Org.OData.Validation.V1"/>
+  </edmx:Reference>
   <edmx:DataServices>
     <Schema Namespace="ZFI_OPEN_ITEMS_SRV" xmlns="http://docs.oasis-open.org/odata/ns/edm">
       <Annotation Term="Core.Links">
@@ -35,6 +38,8 @@
         <Property Name="Currency" Type="Edm.String" MaxLength="3"/>
         <Property Name="NetDueDate" Type="Edm.Date"/>
         <Property Name="IsCleared" Type="Edm.Boolean"/>
+        <Property Name="Level" Type="Edm.String" MaxLength="2" DefaultValue=""/>
+        <Property Name="HoldUntil" Type="Edm.Date"/>
       </EntityType>
       <Annotations Target="ZFI_OPEN_ITEMS_SRV.EntityContainer/OpenItems">
         <Annotation Term="Capabilities.DeleteRestrictions">
@@ -51,6 +56,36 @@
           <Record Type="Capabilities.UpdateRestrictionsType">
             <PropertyValue Property="Updatable" Bool="false"/>
           </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="ZFI_OPEN_ITEMS_SRV.OpenItems/Level">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="None"/>
+              <PropertyValue Property="Value" String=""/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="Disputed"/>
+              <PropertyValue Property="Value" String="D"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="PromiseToPay"/>
+              <PropertyValue Property="Value" String="P"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="CargoLock"/>
+              <PropertyValue Property="Value" String="CG"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="CreditLock"/>
+              <PropertyValue Property="Value" String="CR"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="DunningLock"/>
+              <PropertyValue Property="Value" String="L"/>
+            </Record>
+          </Collection>
         </Annotation>
       </Annotations>
     </Schema>

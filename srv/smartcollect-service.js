@@ -30,6 +30,8 @@ export default class SmartCollectService extends cds.ApplicationService {
         IsCleared: false,
         NetDueDate: { between: addDays(t, -60), and: addDays(t, 15) }
       });
+      // NEW: no hold, or a promise to pay whose date has passed
+      req.query.where(`(Level = '' or (Level = 'P' and HoldUntil < '${t}'))`);
 
       // Computed fields need NetDueDate, even if the client didn't ask for it
       const cols = req.query.SELECT.columns;
@@ -42,7 +44,7 @@ export default class SmartCollectService extends cds.ApplicationService {
     this.on('READ', OpenInvoices, req => fromS4(items, req));
     this.on('READ', CustomerContacts, req => fromS4(contacts, req));
 
-    // 3. Add the computed fields to the rows that came back
+    // 3. Add the computed fields and the reminder history to the rows that came back
     this.after('READ', OpenInvoices, async data => {
       const rows = (Array.isArray(data) ? data : [data]).filter(Boolean);
       const t = today();
@@ -53,7 +55,6 @@ export default class SmartCollectService extends cds.ApplicationService {
         row.isOverdue = row.daysToDue < 0;
       }
 
-      // Reminder history from our own database, for all rows of this page at once
       const numbers = rows.map(r => r.InvoiceNo).filter(Boolean);
       if (!numbers.length) return;
       const history = await SELECT
@@ -86,6 +87,13 @@ export default class SmartCollectService extends cds.ApplicationService {
       }
       if (!inv) return req.reject(404, `Invoice ${InvoiceNo} was not found in S/4.`);
       if (inv.IsCleared) return req.reject(409, `Invoice ${InvoiceNo} is already cleared.`);
+
+      // NEW: on hold, unless it's a promise to pay whose date has passed
+      const promiseExpired = inv.Level === 'P' && inv.HoldUntil < today();
+      if (inv.Level && !promiseExpired) {
+        return req.reject(409, `Invoice ${InvoiceNo} is on hold and can't be reminded.`);
+      }
+
       if (!contact?.Email) return req.reject(422, `No contact email is maintained for customer ${inv.Customer}.`);
 
       return { inv, contact, daysToDue: daysBetween(today(), inv.NetDueDate) };
@@ -136,7 +144,7 @@ export default class SmartCollectService extends cds.ApplicationService {
         return req.reject(400, 'Subject and message are required.');
       }
 
-      req._reminder = ctx;   // hand the loaded invoice and contact to the on handler
+      req._reminder = ctx;
     });
 
     // Send: send the email and log the result
@@ -153,7 +161,6 @@ export default class SmartCollectService extends cds.ApplicationService {
         await INSERT.into(ReminderLog).entries({ ...entry, status: 'SENT', message: ref });
         return `Reminder sent to ${contact.Email}`;
       } catch (e) {
-        // Separate transaction, so the FAILED entry survives the rollback of this request
         const tx = cds.db.tx({ user: req.user, tenant: req.tenant });
         try {
           await tx.run(INSERT.into(ReminderLog).entries({ ...entry, status: 'FAILED', message: String(e.message).slice(0, 500) }));

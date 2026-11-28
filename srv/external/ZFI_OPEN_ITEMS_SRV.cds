@@ -1,4 +1,4 @@
-/* checksum : 945bbb552824288c528bb47f2d67bdf8 */
+/* checksum : c8c897140953f4cd3389e737af0c3e8e */
 @cds.external : true
 service ZFI_OPEN_ITEMS_SRV {
   @cds.external : true
@@ -15,6 +15,40 @@ service ZFI_OPEN_ITEMS_SRV {
     Currency : String(3);
     NetDueDate : Date;
     IsCleared : Boolean;
+    @Validation.AllowedValues : [
+      {
+        $Type: 'Validation.AllowedValue',
+        @Core.SymbolicName: 'None',
+        Value: {  }
+      },
+      {
+        $Type: 'Validation.AllowedValue',
+        @Core.SymbolicName: 'Disputed',
+        Value: 'D'
+      },
+      {
+        $Type: 'Validation.AllowedValue',
+        @Core.SymbolicName: 'PromiseToPay',
+        Value: 'P'
+      },
+      {
+        $Type: 'Validation.AllowedValue',
+        @Core.SymbolicName: 'CargoLock',
+        Value: 'CG'
+      },
+      {
+        $Type: 'Validation.AllowedValue',
+        @Core.SymbolicName: 'CreditLock',
+        Value: 'CR'
+      },
+      {
+        $Type: 'Validation.AllowedValue',
+        @Core.SymbolicName: 'DunningLock',
+        Value: 'L'
+      }
+    ]
+    Level : String(2) default '';
+    HoldUntil : Date;
   };
 };
 
