@@ -1,31 +1,45 @@
 {
   "scopes": [
-    {
-      "name": "$XSAPPNAME.Viewer",
-      "description": "Viewer"
-    },
-    {
-      "name": "$XSAPPNAME.CollectionsAgent",
-      "description": "CollectionsAgent"
-    }
+    { "name": "$XSAPPNAME.Viewer",             "description": "Viewer" },
+    { "name": "$XSAPPNAME.CollectionsAgent",   "description": "CollectionsAgent" },
+    { "name": "$XSAPPNAME.PromiseToPayEditor", "description": "PromiseToPayEditor" }
   ],
   "attributes": [],
   "role-templates": [
     {
       "name": "Viewer",
-      "description": "generated",
-      "scope-references": [
-        "$XSAPPNAME.Viewer"
-      ],
+      "description": "View open invoices and the reminder log",
+      "scope-references": [ "$XSAPPNAME.Viewer" ],
       "attribute-references": []
     },
     {
       "name": "CollectionsAgent",
-      "description": "generated",
-      "scope-references": [
-        "$XSAPPNAME.CollectionsAgent"
-      ],
+      "description": "Send reminders and raise disputes",
+      "scope-references": [ "$XSAPPNAME.CollectionsAgent" ],
       "attribute-references": []
+    },
+    {
+      "name": "PromiseToPayEditor",
+      "description": "Record promises to pay",
+      "scope-references": [ "$XSAPPNAME.PromiseToPayEditor" ],
+      "attribute-references": []
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "GetPaid_Viewer",
+      "description": "Get Paid - read-only access to collections data",
+      "role-template-references": [ "$XSAPPNAME.Viewer" ]
+    },
+    {
+      "name": "GetPaid_CollectionsAgent",
+      "description": "Get Paid - reminders and disputes",
+      "role-template-references": [ "$XSAPPNAME.CollectionsAgent" ]
+    },
+    {
+      "name": "GetPaid_PromiseToPayEditor",
+      "description": "Get Paid - record promises to pay",
+      "role-template-references": [ "$XSAPPNAME.PromiseToPayEditor" ]
     }
   ]
 }

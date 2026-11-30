@@ -1,47 +1,154 @@
-{
-  "scopes": [
-    {
-      "name": "$XSAPPNAME.Viewer",
-      "description": "Viewer"
-    },
-    {
-      "name": "$XSAPPNAME.CollectionsAgent",
-      "description": "CollectionsAgent"
-    }
-  ],
-  "attributes": [],
-  "role-templates": [
-    {
-      "name": "Viewer",
-      "description": "View open invoices and the reminder log",
-      "scope-references": [
-        "$XSAPPNAME.Viewer"
-      ],
-      "attribute-references": []
-    },
-    {
-      "name": "CollectionsAgent",
-      "description": "Preview and send payment reminders",
-      "scope-references": [
-        "$XSAPPNAME.CollectionsAgent"
-      ],
-      "attribute-references": []
-    }
-  ],
-  "role-collections": [
-    {
-      "name": "GetPaid_Viewer",
-      "description": "Get Paid - read-only access to collections data",
-      "role-template-references": [
-        "$XSAPPNAME.Viewer"
-      ]
-    },
-    {
-      "name": "GetPaid_CollectionsAgent",
-      "description": "Get Paid - preview and send payment reminders",
-      "role-template-references": [
-        "$XSAPPNAME.CollectionsAgent"
-      ]
-    }
-  ]
-}
+_schema-version: 3.3.0
+ID: get-paid
+version: 1.0.0
+description: "Get Paid: SmartCollect and Dispute Management on SAP CAP"
+parameters:
+  enable-parallel-deployments: true
+  deploy_mode: html5-repo
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: get-paid-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      memory: 256M
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: get-paid-auth
+      - name: get-paid-db
+      - name: get-paid-destination
+      - name: get-paid-connectivity
+
+  - name: get-paid-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: get-paid-db
+
+  - name: get-paid
+    type: approuter.nodejs
+    path: .deploy/app-router
+    parameters:
+      keep-existing-routes: true
+      disk-quota: 256M
+      memory: 256M
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api # must be used in xs-app.json as well
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: get-paid-auth
+      - name: get-paid-destination
+      - name: get-paid-html5-runtime
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+
+  - name: get-paid-app-deployer
+    type: com.sap.application.content
+    path: gen
+    build-parameters:
+      build-result: app/
+      requires:
+        - name: getpaidsmartcollect
+          artifacts:
+            - smartcollect.zip
+          target-path: app/
+        - name: getpaiddisputes
+          artifacts:
+            - disputes.zip
+          target-path: app/
+    requires:
+      - name: get-paid-auth
+      - name: srv-api
+      - name: get-paid-html5-repo-host
+        parameters:
+          content-target: true
+          config:
+            HTML5Runtime_enabled: true
+
+  - name: getpaidsmartcollect
+    type: html5
+    path: app/smartcollect
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+
+  - name: getpaiddisputes
+    type: html5
+    path: app/disputes
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+
+resources:
+  - name: get-paid-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: get-paid-${space}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+          redirect-uris:
+            - https://*~{app-api/app-uri}/**
+    requires:
+      - name: app-api
+  - name: get-paid-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: get-paid-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+  - name: get-paid-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+  - name: get-paid-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+  - name: get-paid-html5-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime

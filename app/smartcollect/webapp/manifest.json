@@ -100,28 +100,28 @@
           "id": "OpenInvoicesList",
           "name": "sap.fe.templates.ListReport",
           "options": {
-          "settings": {
-            "contextPath": "/OpenInvoices",
-            "variantManagement": "Page",
-            "navigation": {
-              "OpenInvoices": {
-                "detail": {
-                  "route": "OpenInvoicesObjectPage"
+            "settings": {
+              "contextPath": "/OpenInvoices",
+              "variantManagement": "Page",
+              "navigation": {
+                "OpenInvoices": {
+                  "detail": {
+                    "route": "OpenInvoicesObjectPage"
+                  }
                 }
-              }
-            },
-            "controlConfiguration": {
-              "@com.sap.vocabularies.UI.v1.LineItem": {
-                "actions": {
-                  "sendReminderPreview": {
-                    "press": "smartcollect.ext.ReminderHandler.onSendReminder",
-                    "text": "Send reminder",
-                    "requiresSelection": true
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "actions": {
+                    "sendReminderPreview": {
+                      "press": "smartcollect.ext.ReminderHandler.onSendReminder",
+                      "text": "Send reminder",
+                      "requiresSelection": true
+                    }
                   }
                 }
               }
             }
-          }
           }
         },
         "OpenInvoicesObjectPage": {
