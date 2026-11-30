@@ -1,5 +1,7 @@
 using SmartCollectService from './smartcollect-service';
+using DisputeService from './dispute-service';
 
+// ---------- SmartCollect ----------
 annotate SmartCollectService with @(requires: 'authenticated-user');
 
 annotate SmartCollectService.OpenInvoices with @(restrict: [
@@ -17,4 +19,13 @@ annotate SmartCollectService.EmailTemplates with @(restrict: [
 
 annotate SmartCollectService.ReminderLog with @(restrict: [
   { grant: 'READ', to: ['Viewer', 'CollectionsAgent'] }
+]);
+
+// ---------- Dispute Management ----------
+annotate DisputeService with @(requires: 'authenticated-user');
+
+annotate DisputeService.CustomerInvoices with @(restrict: [
+  { grant: 'READ',            to: ['CollectionsAgent', 'PromiseToPayEditor'] },
+  { grant: 'raiseDispute',    to: 'CollectionsAgent' },
+  { grant: 'setPromiseToPay', to: 'PromiseToPayEditor' }
 ]);

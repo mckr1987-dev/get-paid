@@ -61,6 +61,13 @@
               "roles": [
                 "CollectionsAgent"
               ]
+            },
+            "ptp": {
+              "password": "ptp",
+              "roles": [
+                "CollectionsAgent",
+                "PromiseToPayEditor"
+              ]
             }
           }
         }
