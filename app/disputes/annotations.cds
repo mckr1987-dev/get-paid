@@ -1,0 +1,1 @@
+using DisputeService as service from '../../srv/dispute-service';

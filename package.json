@@ -18,7 +18,8 @@
   "scripts": {
     "start": "cds-serve",
     "watch-smartcollect": "cds watch --open smartcollect/index.html?sap-ui-xx-viewCache=false --livereload false",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "watch-disputes": "cds watch --open disputes/index.html?sap-ui-xx-viewCache=false --livereload false"
   },
   "private": true,
   "cds": {
@@ -94,6 +95,7 @@
     "app/*"
   ],
   "sapux": [
-    "app/smartcollect"
+    "app/smartcollect",
+    "app/disputes"
   ]
 }
