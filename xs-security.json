@@ -2,8 +2,10 @@
   "scopes": [
     { "name": "$XSAPPNAME.Viewer",             "description": "Viewer" },
     { "name": "$XSAPPNAME.CollectionsAgent",   "description": "CollectionsAgent" },
-    { "name": "$XSAPPNAME.PromiseToPayEditor", "description": "PromiseToPayEditor" }
+    { "name": "$XSAPPNAME.PromiseToPayEditor", "description": "PromiseToPayEditor" },
+    { "name": "$XSAPPNAME.ReminderJob",        "description": "Daily reminder job (technical)" }
   ],
+  "authorities": [ "$XSAPPNAME.ReminderJob" ],
   "attributes": [],
   "role-templates": [
     {
