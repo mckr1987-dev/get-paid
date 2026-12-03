@@ -138,7 +138,7 @@ modules:
       no-source: true
     parameters:
       content:
-        instance:
+        subaccount:
           existing_destinations_policy: update
           destinations:
             - Name: get-paid-html5-repository
@@ -150,7 +150,6 @@ modules:
               ServiceInstanceName: get-paid-auth
               ServiceKeyName: get-paid-auth-key
               sap.cloud.service: getpaid.service
-
 resources:
   - name: get-paid-auth
     type: org.cloudfoundry.managed-service
