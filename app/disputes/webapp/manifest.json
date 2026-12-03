@@ -24,6 +24,21 @@
           "odataVersion": "4.0"
         }
       }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "smartcollect-display": {
+          "semanticObject": "smartcollect",
+          "action": "display",
+           "title": "Disputes and Promises",
+          "subTitle": "Raise disputes, record promises to pay",
+          "icon": "sap-icon://sales-quote",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
     }
   },
   "sap.ui": {
@@ -142,5 +157,9 @@
     "app": {
       "enableLazyLoading": true
     }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "getpaid.service"
   }
 }

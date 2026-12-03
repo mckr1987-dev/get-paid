@@ -84,6 +84,16 @@ modules:
           content-target: true
           config:
             HTML5Runtime_enabled: true
+    parameters:
+      config:
+        destinations:
+          - Name: srv-api
+            URL: ~{srv-api/srv-url}
+            Authentication: NoAuthentication
+            Type: HTTP
+            ProxyType: Internet
+            ForwardAuthToken: true
+            DynamicDestination: true
 
   - name: getpaidsmartcollect
     type: html5
@@ -108,6 +118,38 @@ modules:
         - npm run build
       supported-platforms:
         []
+
+  - name: get-paid-destinations
+    type: com.sap.application.content
+    requires:
+      - name: get-paid-auth
+        parameters:
+          service-key:
+            name: get-paid-auth-key
+      - name: get-paid-html5-repo-host
+        parameters:
+          service-key:
+            name: get-paid-html5-repo-host-key
+      - name: srv-api
+      - name: get-paid-destination
+        parameters:
+          content-target: true
+    build-parameters:
+      no-source: true
+    parameters:
+      content:
+        instance:
+          existing_destinations_policy: update
+          destinations:
+            - Name: get-paid-html5-repository
+              ServiceInstanceName: get-paid-html5-repo-host
+              ServiceKeyName: get-paid-html5-repo-host-key
+              sap.cloud.service: getpaid.service
+            - Name: get-paid-auth
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: get-paid-auth
+              ServiceKeyName: get-paid-auth-key
+              sap.cloud.service: getpaid.service
 
 resources:
   - name: get-paid-auth
@@ -137,6 +179,8 @@ resources:
     parameters:
       service: destination
       service-plan: lite
+    requires:
+      - name: srv-api
   - name: get-paid-connectivity
     type: org.cloudfoundry.managed-service
     parameters:
